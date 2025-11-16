@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// さっき作ったStoreを読み込む
 const loadingStore = useLoadingStore()
 </script>
 
@@ -20,13 +19,9 @@ const loadingStore = useLoadingStore()
 .loading-overlay {
   position: fixed;
   inset: 0;
-  /* top:0; left:0; right:0; bottom:0; と同じ */
   background: rgba(255, 255, 255, 0.8);
-  /* 背景を少し透けさせる */
   backdrop-filter: blur(4px);
-  /* すりガラス効果 */
   z-index: 9999;
-  /* 最前面！ */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -55,7 +50,6 @@ const loadingStore = useLoadingStore()
   }
 }
 
-/* フェードアニメーション */
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.2s;

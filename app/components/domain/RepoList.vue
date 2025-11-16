@@ -1,49 +1,30 @@
 <script setup lang="ts">
 import type { Repo } from '@/types/github'
 import BaseCard from '@/components/base/BaseCard.vue'
+import { viewModeKey } from '~/constants/injectionKey';
+import type { ViewMode } from '~~/shared/types/viewMode';
+import { useRepoList } from '~/composables/domain/useRepoList';
 
 
-// 1. 親(DashboardPage)から表示モード設定をInject
-// デフォルト値として 'grid' を設定し、Provide忘れを防ぐ
-const viewMode = inject<Ref<'grid' | 'list'>>('viewMode', ref('grid'))
+// use 
+const { repos, targetDate, fetchTrendingRepos, handleRetry, error } = useRepoList()
+
+// provide/inject
+const viewMode = inject<Ref<ViewMode>>(viewModeKey, ref('grid'))
 
 // 2. イベント定義 (詳細クリック時)
 const emit = defineEmits<{
   (e: 'select', repo: Repo): void
 }>()
 
+// fetch
+await fetchTrendingRepos();
 
-// 月間のトレンドを取得するために日付を定義する
-const date = new Date()
-date.setDate(date.getDate() - 30)
-const targetDate = date.toISOString().split('T')[0]
-
-// 3. データ取得 (Nuxt Server API経由)
-// useLazyFetchを使うことで、ナビゲーションをブロックせずに「読み込み中」を表示できる
-const { data: repos, status, error, refresh } = await useLazyFetch<Repo[]>(`/api/github/trending?targetDate=${targetDate}`, {
-  // 必要ならキャッシュの設定などをここに記述
-  server: false // クライアントサイドでの実行を明示（SSR不可避な場合はtrue）
-})
-
-console.log(repos.value)
-console.log(status.value)
-console.log(error.value)
-
-// ステータス判定用 computed
-const isLoading = computed(() => status.value === 'pending')
-
-// リトライ用関数
-const handleRetry = () => refresh()
 </script>
 
 <template>
   <div class="repo-list-container">
-
-    <div v-if="isLoading" class="loading-state">
-      <p>GitHubからトレンドを取得中...</p>
-    </div>
-
-    <div v-else-if="error" class="error-state">
+    <div v-if="error" class="error-state">
       <p>データの取得に失敗しました。</p>
       <button @click="handleRetry" class="retry-btn">再試行</button>
     </div>

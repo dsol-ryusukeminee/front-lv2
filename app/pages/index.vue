@@ -1,17 +1,15 @@
 <script setup lang="ts">
+import { viewModeKey } from '~/constants/injectionKey'
 import type { Repo } from '~/types/github'
+import type { ViewMode } from '~~/shared/types/viewMode'
 
-// コンポーネントのインポート
-// (Nuxtの自動インポートが効くので本来は不要ですが、明示的に書くと関係性が分かりやすいです)
-// import RepoList from '@/components/domain/github/RepoList'
-// import BaseModal from '~/components/base/BaseModal.vue'
 
-// --- 1. 状態管理 (State) ---
+// local state
 const searchQuery = ref('') // 検索ワード
-const viewMode = ref<'grid' | 'list'>('grid') // 表示モード
+const viewMode = ref<ViewMode>('grid') // 初期表示ではgridを指定
 
 // provide/inject
-provide('viewMode', viewMode)
+provide(viewModeKey, viewMode)
 
 // --- 3. モーダル制御 (defineExposeへのアクセス) ---
 const modalRef = ref() // BaseModalのインスタンスを取得

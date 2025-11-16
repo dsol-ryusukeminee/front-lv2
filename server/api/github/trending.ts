@@ -1,5 +1,4 @@
-// server/api/github/trending.ts
-import { Repo, GithubSearchResponse } from '~/types/github' // さっき作った型
+import { GithubSearchResponse } from '@/types/github'
 import { querySchema } from '~~/server/types/trendings'
 
 
